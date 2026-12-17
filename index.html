@@ -329,8 +329,16 @@ footer{background:#0b1a36;padding:70px 6vw}
 .pv-item:hover::before{transform:scaleY(1)}
 .pv-item h3{font-size:1.75rem;margin-bottom:6px}
 .pv-item p{font-size:.93rem;color:var(--muted);font-weight:300;max-width:46ch}
+.pv-item{cursor:pointer}
+.pv-item:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.pv-item-hint{display:inline-flex;align-items:center;gap:7px;margin-top:12px;color:var(--gold);font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.pv-item-hint span{font-size:1rem;transition:transform .3s}
+.pv-item:hover .pv-item-hint span,.pv-item:focus-visible .pv-item-hint span{transform:translateX(4px)}
 .chk{font-size:.86rem;font-weight:600;color:var(--navy);padding-left:18px;border-left:1px solid var(--gold2);line-height:1.45}
 .chk small{display:block;font-weight:400;color:var(--gold);font-size:.74rem;margin-bottom:2px}
+.prevention-dialog{width:min(960px,calc(100% - 32px))}
+.prevention-dialog .doctor-dialog-header{margin-bottom:20px}
+.prevention-dialog-note{margin-top:22px;padding:14px 18px;border-left:2px solid var(--gold);background:var(--frost);color:var(--muted);font-size:.82rem;line-height:1.65}
 @media(max-width:960px){.pv-wrap{grid-template-columns:1fr;gap:56px}.pv-side{position:static}.pv-item{grid-template-columns:1fr;gap:14px}.chk{padding-left:14px}section{padding:100px 6vw}.sgrid{border-left:0}}
 
 /* Services: premium care cards */
@@ -555,6 +563,25 @@ footer{background:#0b1a36;padding:70px 6vw}
   </div>
   <div class="pv-groups" id="pvg"></div>
 </div></section>
+
+<dialog class="doctor-dialog prevention-dialog" id="prevention-dialog" aria-labelledby="prevention-dialog-title" aria-describedby="prevention-dialog-summary">
+  <div class="doctor-dialog-content">
+    <div class="doctor-dialog-header">
+      <div>
+        <div class="gold">Heart-health guide</div>
+        <h2 id="prevention-dialog-title"></h2>
+      </div>
+      <button class="doctor-dialog-close" type="button" aria-label="Close prevention details" autofocus>&times;</button>
+    </div>
+    <p class="doctor-dialog-intro" id="prevention-dialog-summary"></p>
+    <div class="doctor-dialog-grid" id="prevention-dialog-details"></div>
+    <p class="prevention-dialog-note">This guide is for general education and does not diagnose a condition or replace personal medical advice. Screening and treatment depend on your history and clinician's assessment. Sudden severe chest pain, severe difficulty breathing or collapse needs immediate emergency care.</p>
+    <div class="doctor-dialog-actions">
+      <a class="btn fill" href="#contact">Book a heart checkup</a>
+      <a class="doctor-dialog-contact" href="tel:+917434011020">Call 74340 11020</a>
+    </div>
+  </div>
+</dialog>
 
 <section id="services"><div class="wrap">
   <div class="services-head">
@@ -1018,7 +1045,38 @@ $('#marq').innerHTML=`<div class="marq-group">${marqueItems}</div><div class="ma
 // Prevention
 const PV=[["Risks you can change","Small, steady habits make the biggest difference here.",[["Hypertension","Often silent, it strains your arteries for years. Regular readings catch it early.","ABPM and BP review"],["Diabetes","High sugar slowly damages blood vessels. Finding it early protects your heart.","Glucose and risk review"],["Cholesterol","Excess LDL builds plaque in the arteries. Food, activity and medicines can bring it down.","Lipid profile review"],["Weight","Extra weight, especially around the waist, makes the heart work harder every day.","BMI and waist-hip ratio"],["Stress and anxiety","Long periods of stress raise blood pressure and heart rate. Sleep and calm routines help.","Consultation"]]],
 ["Conditions to catch early","Early detection keeps treatment simple and outcomes strong.",[["Irregular heartbeat","Palpitations or giddiness can point to an arrhythmia, though some go unnoticed.","ECG and Holter"],["Heart failure","When the heart pumps less efficiently, breathlessness and swelling appear.","2D Echo"],["Heart attack","Chest pain, sweating or breathlessness need urgent care. Knowing your risk lowers the odds.","TMT and risk evaluation"]]]];
-$('#pvg').innerHTML=PV.map(g=>`<div class="pv-g rv"><h4>${g[0]}<span>${g[1]}</span></h4>${g[2].map(i=>`<div class="pv-item"><div><h3>${i[0]}</h3><p>${i[1]}</p></div><div class="chk"><small>We check with</small>${i[2]}</div></div>`).join('')}</div>`).join('');
+const preventionDetails=[
+  {summary:"High blood pressure often has no obvious symptoms. Repeated readings help identify a pattern and guide a clinician's assessment.",why:"Persistently raised pressure can strain blood vessels and the heart over time. One high reading alone does not establish a diagnosis.",watch:["Many people feel completely well.","Some people report headaches or dizziness, but these symptoms have many possible causes."],steps:["Keep a record of readings taken with a correctly sized cuff and after a few minutes of rest.","Choose regular movement, less excess salt, balanced meals and adequate sleep where practical.","Take prescribed medicines consistently; discuss side effects or changes with your clinician."],assessment:"Clinic measurements and, when appropriate, ambulatory blood pressure monitoring (ABPM) can help clarify readings across your day and night."},
+  {summary:"Diabetes and elevated blood sugar can affect blood vessels and increase cardiovascular risk. Knowing your results allows you and your clinician to plan follow-up.",why:"Risk is influenced by factors such as family history, age, prior results and other health conditions. Screening frequency should be individualized.",watch:["High blood sugar may cause increased thirst or urination, tiredness or blurred vision, but it may also cause no noticeable symptoms.","Symptoms alone cannot confirm or rule out diabetes."],steps:["Discuss appropriate blood-sugar testing with your clinician, especially if you have risk factors or a history of raised results.","Build sustainable routines around food, activity, sleep and follow-up rather than relying on quick fixes.","Do not start, stop or adjust diabetes medicines without medical advice."],assessment:"A clinician may review laboratory glucose or HbA1c results alongside your history. An abnormal result may need confirmation or further assessment."},
+  {summary:"Blood cholesterol is one part of cardiovascular risk. A lipid profile helps your clinician understand cholesterol levels in the context of your overall health.",why:"LDL cholesterol can contribute to plaque build-up in arteries over time. The level that calls for treatment depends on a person's overall risk and medical history.",watch:["High cholesterol usually causes no symptoms, so testing may be useful even when you feel well.","A prior heart or vascular condition, diabetes, blood pressure and family history can affect how results are interpreted."],steps:["Choose a heart-supportive eating pattern with vegetables, pulses, whole grains and suitable unsaturated fats.","Regular physical activity and avoiding tobacco support overall cardiovascular health.","If medication is recommended, discuss its benefits and concerns with your clinician; do not stop it on your own."],assessment:"A lipid profile is reviewed with other risk factors and, when needed, repeated over time. Test preparation requirements vary; follow the clinic's instructions."},
+  {summary:"Body weight and waist measurements are useful pieces of a broader health picture, but they do not define health on their own.",why:"Carrying excess weight, particularly around the abdomen, can be associated with higher blood pressure, blood sugar and strain on the heart. Individual factors matter.",watch:["Changes in weight over time may be more informative than a single measurement.","Some medicines and health conditions affect weight; discuss unexpected changes with a clinician."],steps:["Aim for steady, realistic habits rather than rapid weight-loss plans.","Where suitable, combine regular activity with balanced meals, enough sleep and support that fits your circumstances.","Ask for a personalized goal if you have a medical condition, are pregnant or have concerns about eating or weight."],assessment:"A clinician may consider BMI, waist measurement, blood pressure, glucose and other health factors together. These measurements are screening aids, not a diagnosis."},
+  {summary:"Ongoing stress and anxiety can affect sleep, daily routines and how the body feels. Support for emotional wellbeing is part of caring for overall health.",why:"Stress may influence habits and can temporarily affect heart rate or blood pressure, but it should not be assumed to be the cause of new or severe physical symptoms.",watch:["Notice persistent sleep disruption, anxiety, low mood or changes in daily functioning.","Palpitations, chest discomfort or breathlessness need appropriate medical assessment, especially if new, severe or worsening."],steps:["Try regular sleep and movement routines, brief relaxation practices and social support where helpful.","Talk with a healthcare professional if stress or anxiety persists or interferes with daily life.","Do not dismiss concerning physical symptoms as stress without seeking assessment."],assessment:"A consultation can review symptoms, stressors, sleep, medicines and relevant health history, and discuss appropriate next steps or support."},
+  {summary:"An irregular heartbeat (arrhythmia) is a change in the heart's rhythm. Palpitations can have many causes, and some rhythm changes are not felt.",why:"A symptom description alone cannot identify the rhythm. The importance depends on the type of rhythm, duration, associated symptoms and a person's health history.",watch:["Notice whether a racing, fluttering or skipped-beat feeling starts suddenly, how long it lasts and what else happens.","Fainting, severe breathlessness or chest pain with palpitations needs urgent assessment."],steps:["Keep a note of episodes, possible triggers and associated symptoms to share with your clinician.","Review caffeine, alcohol, medicines or supplements with a clinician if you think they may be relevant.","Seek urgent care for severe symptoms rather than waiting for a routine appointment."],assessment:"An ECG captures rhythm at the time of recording. If episodes are intermittent, a clinician may consider Holter or other monitoring based on your symptoms and history."},
+  {summary:"Heart failure means the heart is not filling or pumping as well as the body needs. It can often be managed, but new or worsening symptoms deserve timely assessment.",why:"Many conditions can cause similar symptoms. Assessment helps identify the cause and determine what care is appropriate.",watch:["Increasing breathlessness, especially when lying down or with usual activity.","Swelling in the legs or ankles, unusual fatigue, or a rapid unexplained change in weight."],steps:["Follow the care plan and monitoring instructions given by your treating clinician.","Keep follow-up appointments and bring your medicines and recent reports.","Seek urgent help for severe breathlessness, chest pain, fainting or rapidly worsening symptoms."],assessment:"A clinician may review symptoms, examination findings and tests. A 2D Echo can assess heart structure and pumping function when clinically indicated."},
+  {summary:"A heart attack occurs when blood flow to part of the heart is blocked. Recognizing possible warning signs and getting emergency help quickly matters.",why:"Symptoms can vary and may not always match the familiar pattern. No online guide or screening test can safely rule out an acute heart attack.",watch:["Possible warning signs include chest pressure or discomfort, discomfort in the arm, back, neck or jaw, shortness of breath, cold sweat, nausea or sudden weakness.","Symptoms may be mild, severe, persistent or come and go. Do not wait to see whether they pass if you are concerned."],steps:["If you think you or someone else may be having a heart attack, contact local emergency services immediately.","Do not wait for a clinic appointment or rely on a TMT or online risk estimate during an emergency.","For prevention over time, discuss blood pressure, diabetes, cholesterol, tobacco use and family history with your clinician."],assessment:"After an emergency has been addressed, a clinician can review personal risk and decide whether tests or a prevention plan are appropriate. A TMT is not an emergency test."}
+];
+const preventionItems=PV.flatMap(group=>group[2]);
+$('#pvg').innerHTML=PV.map(g=>`<div class="pv-g rv"><h4>${g[0]}<span>${g[1]}</span></h4>${g[2].map(i=>{const index=preventionItems.findIndex(entry=>entry===i);return `<article class="pv-item" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="prevention-dialog" aria-label="View prevention details for ${i[0]}" data-prevention-index="${index}"><div><h3>${i[0]}</h3><p>${i[1]}</p><span class="pv-item-hint">Read more <span aria-hidden="true">&rarr;</span></span></div><div class="chk"><small>We check with</small>${i[2]}</div></article>`}).join('')}</div>`).join('');
+const preventionDialog=$('#prevention-dialog'),preventionDialogDetails=$('#prevention-dialog-details');
+function openPreventionDetails(index){
+  const entry=preventionItems[index],details=preventionDetails[index];
+  if(!entry||!details)return;
+  $('#prevention-dialog-title').textContent=entry[0];
+  $('#prevention-dialog-summary').textContent=details.summary;
+  preventionDialogDetails.innerHTML=[
+    ["Why it matters",details.why],
+    ["What to notice",details.watch],
+    ["Practical steps",details.steps],
+    ["How it may be assessed",details.assessment]
+  ].map(([heading,content])=>`<section class="doctor-dialog-card"><h3>${heading}</h3>${Array.isArray(content)?`<ul>${content.map(item=>`<li>${item}</li>`).join('')}</ul>`:`<p>${content}</p>`}</section>`).join('');
+  preventionDialog.showModal();
+}
+const preventionGrid=$('#pvg');
+preventionGrid.addEventListener('click',e=>{const card=e.target.closest('.pv-item');if(card)openPreventionDetails(Number(card.dataset.preventionIndex))});
+preventionGrid.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const card=e.target.closest('.pv-item');if(card){e.preventDefault();openPreventionDetails(Number(card.dataset.preventionIndex))}});
+preventionDialog.querySelector('.doctor-dialog-close').addEventListener('click',()=>preventionDialog.close());
+preventionDialog.addEventListener('click',e=>{if(e.target===preventionDialog)preventionDialog.close()});
+preventionDialog.querySelector('a[href="#contact"]').addEventListener('click',()=>preventionDialog.close());
 // Scroll progress
 addEventListener('scroll',()=>{const h=document.documentElement;$('#sp').style.transform=`scaleX(${scrollY/(h.scrollHeight-innerHeight)})`},{passive:true});
 
